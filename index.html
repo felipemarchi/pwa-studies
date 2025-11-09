@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Studies</title>
+    <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+    <link rel="stylesheet" href="style.css">    
+
+    <!-- PWA Configs -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Theme-color aqui prevalece sobre o manifest, ótimo para atualizações -->
+    <meta name="theme-color" content="#2196f3">
+</head>
+<body>
+    <main class="container">
+        <h1 style="text-align: center; margin-bottom: 3rem;">PWA Studies</h1>
+        <h2>1. Arquivo manifest.json</h2>
+        <p>Esse arquivo descreve como o app deve se comportar quando “instalado” no dispositivo do usuário (ícone, nome, tela de abertura etc.).</p>
+        <p>Esse arquivo deve ficar na raiz do site.</p>
+            <h3>Head do HTML</h2>
+            <p>Deve-se definir configurações de link para o manifest e theme-color como meta dado.</p>
+        <br>
+        <h2>2. Service Worker (JS)</h2>
+        <p>Esse é o “coração” do PWA — ele permite cache offline, controle de rede, e push notifications (se quiser).</p>
+            <h3>Index do HTML</h3>
+            <p>Deve-se registrar o Service Worker.</p>
+        <br>
+        <h2>3. HTTPS obrigatório</h2>
+        <p>PWAs só funcionam totalmente (com service workers e instalação) em HTTPS.</p>
+        <p>💡 Exceção: se você estiver rodando localmente (localhost), ele funciona sem HTTPS.</p>
+        <br>
+        <h2>4. Notificações push</h2>
+        <button id="notifyBtn">Enviar Notificação</button>
+    </main>
+
+    <script>
+        // Verifica suporte ao Service Worker
+        if ('serviceWorker' in navigator) {
+            // Registra o service worker
+            navigator.serviceWorker.register("service-worker.js")
+                .then(() => console.log("Service Worker registrado com sucesso!"))
+                .catch((err) => console.error("Falha ao registrar o Service Worker:", err));
+        }
+
+        // Botão de notificação
+        document.getElementById('notifyBtn').addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                //alert('Notificações não suportadas neste navegador.');
+                return;
+            }
+
+            // Solicitar permissão, caso ainda não tenha
+            let permission = Notification.permission;
+            if (permission !== 'granted') {
+                permission = await Notification.requestPermission();
+            }
+            
+            if (permission === 'granted') {
+                // Usa o service worker para mostrar a notificação
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (reg) {                    
+                    reg.showNotification('🚀 Notificação de Exemplo', {
+                        body: 'Esta é uma notificação enviada localmente!',
+                        icon: 'icons/icon-192.png', // opcional — adicione um ícone 192x192px
+                        badge: 'icons/icon-192.png', // opcional — favicon
+                        vibrate: [200, 100, 200],                    
+                        actions: [
+                            { action: 'ok', title: 'OK 👍' },
+                            { action: 'cancel', title: 'Cancelar ❌' }
+                        ]
+                    });
+                } else {
+                    //alert('Service Worker não registrado.');
+                }
+            } else {
+                //alert('Permissão para notificações negada!');
+            }
+        });
+    </script>
+</body>
+</html>
